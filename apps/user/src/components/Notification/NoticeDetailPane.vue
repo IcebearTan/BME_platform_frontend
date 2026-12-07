@@ -41,9 +41,9 @@ const categoryLabel = computed(() => {
 </script>
 
 <style scoped>
+/* 详情态高度自适应（短内容不再被强制撑高留白）；空态由 .pane-empty 的 280px 保持视觉稳定 */
 .notice-detail-pane {
   height: 100%;
-  min-height: 320px;
 }
 
 .pane-empty {
