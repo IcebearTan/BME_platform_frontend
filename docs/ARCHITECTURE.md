@@ -274,6 +274,8 @@ ProjectBoard 作为可按 section 挂载的业务适配器，ProjectMilestones �
 
 `UserManage.vue` 已有编辑与封禁/解封能力，分别调用 `PUT /admin/users/<id>` 与 `/status`，不是只读列表。封禁保留既有内容与业务归属；不恢复物理删除入口。具体字段和权限核对组件与后端 `admin` 路由，不沿用早期“暂无接口”的审查结论。
 
+中央用户认证同步由管理端 `/system/central-auth-sync` 和后端 `/admin/central-auth-sync` 提供，使用中央认证领域服务。页面显示最近核对结果，支持只读核对、全量同步有效标准账号和逐个同步。两端沿用各自的 API 客户端，在 `POST /auth/register` 的 JSON 中提交原密码和现有的 MD5 字段，由现有部署配置提供传输协议。
+
 ## 8. 状态与键名规范
 
 - Vuex + `vuex-persistedstate`;**持久化键**:`bme-user-state` / `bme-admin-state`;**token 键**:`bme-user-token` / `bme-admin-token`;

@@ -30,7 +30,7 @@ export default {
                 ],
                 password: [
                     { required: true, message: "请输入用户密码", trigger: "blur" },
-                    { min: 6, message: "用户密码长度需要至少6个字符", trigger: "blur" },
+                    { min: 6, max: 1024, message: "密码长度需为 6–1024 个字符", trigger: "blur" },
                 ],
                 confirmPassword: [
                     { required: true, message: '请再次输入密码', trigger: 'blur' },
@@ -120,6 +120,7 @@ export default {
                 data: {
                     User_Name: this.registerForm.username,
                     User_Password: User_Password,
+                    User_Password_Raw: this.registerForm.password,
                     User_Email: this.registerForm.email,
                     User_Captcha: this.registerForm.code,
                 },
@@ -139,6 +140,9 @@ export default {
                         type: 'error'
                     })
                 }
+            }).catch((err) => {
+                const message = err.response?.data?.message
+                this.$message({ message: typeof message === 'string' ? message : '注册失败', type: 'error' })
             })
         }
     }

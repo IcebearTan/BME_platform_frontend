@@ -42,6 +42,12 @@ export const miscRoutes = [
     meta: { title: '账号与权限', domain: 'system', navGroup: 'system', navOrder: 10, showInMenu: true, icon: 'User' },
   },
   {
+    path: '/system/central-auth-sync',
+    name: 'system_central_auth_sync',
+    component: () => import('../../domains/system/CentralAuthSyncPage.vue'),
+    meta: { title: '中央用户认证同步', domain: 'system', navGroup: 'system', navOrder: 11, showInMenu: true, icon: 'Connection', staffOnly: true },
+  },
+  {
     path: '/system/identity/applications',
     name: 'system_identity_applications',
     component: loadIdentityApplications,

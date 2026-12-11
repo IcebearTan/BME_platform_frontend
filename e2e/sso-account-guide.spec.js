@@ -160,6 +160,7 @@ test('注册：旧邮箱的迟到验证码响应不会污染新邮箱', async ({
 
 for (const [kind, email] of [['普通邮箱', 'demo@example.com'], ['中大教育邮箱', 'demo@mail.sysu.edu.cn']]) {
   test(`注册：${kind}沿用验证码与注册接口`, async ({ page }) => {
+    await page.addInitScript(() => Object.defineProperty(window, 'isSecureContext', { value: false }))
     const registrations = []
     await page.route('http://127.0.0.1:5001/**', route => {
       if (route.request().url().includes('/auth/register')) {
@@ -176,9 +177,10 @@ for (const [kind, email] of [['普通邮箱', 'demo@example.com'], ['中大教�
     await page.getByPlaceholder('请确认密码', { exact: true }).fill('sample-password')
     await page.getByPlaceholder('请输入验证码').fill('123456')
     await page.getByRole('button', { name: '创建账户', exact: true }).click()
-    await expect(page.getByText('注册失败', { exact: true })).toBeVisible()
+    await expect(page.getByText('模拟注册拒绝', { exact: true })).toBeVisible()
     expect(registrations).toHaveLength(1)
     expect(registrations[0]).toMatchObject({ User_Name: '测试用户', User_Email: email, User_Captcha: '123456' })
     expect(registrations[0].User_Password).toMatch(/^[a-f0-9]{32}$/)
+    expect(registrations[0].User_Password_Raw).toBe('sample-password')
   })
 }

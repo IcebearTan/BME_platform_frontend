@@ -138,7 +138,7 @@ const rules = reactive({
   ],
   password: [
     { required: true, message: '请输入用户密码', trigger: 'blur' },
-    { min: 6, message: '用户密码长度需要至少6个字符', trigger: 'blur' },
+    { min: 6, max: 1024, message: '密码长度需为 6–1024 个字符', trigger: 'blur' },
   ],
   confirmPassword: [
     { required: true, message: '请再次输入密码', trigger: 'blur' },
@@ -216,7 +216,6 @@ const submitForm = async () => {
   if (!registerFormRef.value || isLoading.value) return
   const valid = await registerFormRef.value.validate().catch(() => false)
   if (!valid) return
-
   isLoading.value = true
   const User_Password = md5(registerForm.password)
   try {
@@ -226,6 +225,7 @@ const submitForm = async () => {
       data: {
         User_Name: registerForm.username,
         User_Password,
+        User_Password_Raw: registerForm.password,
         User_Email: registerForm.email,
         User_Captcha: registerForm.code,
       },
@@ -242,7 +242,8 @@ const submitForm = async () => {
       ElMessage.error(res.data.msg || '注册失败')
     }
   } catch (err) {
-    ElMessage.error('注册失败')
+    const message = err.response?.data?.message
+    ElMessage.error(typeof message === 'string' ? message : '注册失败')
   } finally {
     isLoading.value = false
   }
