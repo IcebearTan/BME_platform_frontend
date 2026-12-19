@@ -1,0 +1,455 @@
+/*
+ * 2026 个人年度报告 · 页面族主题
+ * 引用方：views/AnnualReportView.vue（唯一引用者）
+ *
+ * 纪律：全部选择器限定在 .annual-report 作用域内，不改 packages/styles/tokens.css，
+ *      不泄漏到其他页面；Teleport 到 body 的全局浮层只认 body.ar-open 这一条。
+ *
+ * 配色说明（为什么固定明亮、不随全站主题切换）：
+ *   这是一张"海报式"沉浸页（不渲染全站导航/页脚，自己铺满 100dvh），
+ *   用户明确要求年度报告要明亮喜庆、不要阴沉，所以固定用暖色卡片，
+ *   不提供 .theme-dark 变体。全站暗色模式进来也是这张明亮页面——这是有意为之。
+ */
+.annual-report,
+.annual-report *,
+.annual-report *::before,
+.annual-report *::after { box-sizing: border-box; }
+
+.annual-report {
+  --ar-cream: #fff8ec;
+  --ar-paper: #ffffff;
+  --ar-ink: #2b2a33;
+  --ar-ink-2: rgba(43, 42, 51, 0.74);
+  --ar-ink-3: rgba(43, 42, 51, 0.52);
+  --ar-sun: #ffd23f;
+  --ar-sun-deep: #f5a700;
+  --ar-coral: #ff6b4a;
+  --ar-mint: #2ed3b7;
+  --ar-mint-deep: #12a892;
+  --ar-sky: #4dabf7;
+  --ar-sky-deep: #1c7ed6;
+  --ar-pink: #ff8fa3;
+  --ar-pink-deep: #f0657f;
+  --ar-radius: 28px;
+  --ar-shadow: 0 18px 48px rgba(43, 42, 51, 0.14);
+
+  position: relative;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--ar-cream);
+  color: var(--ar-ink);
+  font-family: var(--dew-font);
+}
+
+/* 全局反馈气泡会浮在沉浸页上，报告打开期间隐藏 */
+body.ar-open [data-feedback-ui] { display: none !important; }
+
+/* ── 顶栏：关闭 + 进度点 ── */
+.annual-report .ar-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  pointer-events: none;
+}
+
+.annual-report .ar-top > * { pointer-events: auto; }
+
+.annual-report .ar-close {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--ar-ink);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 2px 10px rgba(43, 42, 51, 0.08);
+}
+
+.annual-report .ar-close:hover { background: #fff; }
+
+.annual-report .ar-dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(10px);
+}
+
+.annual-report .ar-dot {
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(43, 42, 51, 0.22);
+  cursor: pointer;
+  transition: width 0.2s ease, background 0.2s ease;
+}
+
+.annual-report .ar-dot.is-active {
+  width: 20px;
+  background: var(--ar-ink);
+}
+
+/* ── 卡片容器：竖向 scroll-snap ── */
+.annual-report .ar-deck {
+  height: 100%;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.annual-report .ar-deck::-webkit-scrollbar { display: none; }
+
+.annual-report .ar-card {
+  position: relative;
+  height: 100vh;
+  height: 100dvh;
+  scroll-snap-align: start;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 64px 20px 28px;
+  overflow: hidden;
+}
+
+.annual-report .ar-panel {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 440px;
+  text-align: center;
+}
+
+/* ── 各卡底色 ── */
+.annual-report .ar-card--cover { background: linear-gradient(160deg, #ff8a4c 0%, #ff6b4a 46%, #ff4f6d 100%); color: #fff; }
+.annual-report .ar-card--study { background: linear-gradient(165deg, #ffe27a 0%, #ffd23f 55%, #ffc21f 100%); }
+.annual-report .ar-card--camp { background: linear-gradient(165deg, #7ff0dc 0%, #2ed3b7 55%, #1fbf9f 100%); }
+.annual-report .ar-card--community { background: linear-gradient(165deg, #8ecbff 0%, #4dabf7 55%, #339af0 100%); color: #fff; }
+.annual-report .ar-card--harvest { background: linear-gradient(165deg, #ffc2ce 0%, #ff8fa3 55%, #ff7a93 100%); }
+.annual-report .ar-card--print { background: linear-gradient(165deg, #fff3d6 0%, #ffe1a6 100%); }
+.annual-report .ar-card--keywords { background: var(--ar-cream); }
+.annual-report .ar-card--end { background: linear-gradient(160deg, #ff8a4c 0%, #ff6b4a 50%, #ff4f6d 100%); color: #fff; }
+.annual-report .ar-card--empty { background: var(--ar-cream); }
+
+/* ── 通用排版 ── */
+.annual-report .ar-kicker {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  opacity: 0.72;
+}
+
+.annual-report .ar-title {
+  margin: 10px 0 0;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.annual-report .ar-note {
+  margin: 8px 0 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ar-ink-2);
+}
+
+.annual-report .ar-card--cover .ar-note,
+.annual-report .ar-card--community .ar-note,
+.annual-report .ar-card--end .ar-note { color: rgba(255, 255, 255, 0.86); }
+
+.annual-report .ar-big {
+  margin: 18px 0 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+  line-height: 1;
+}
+
+.annual-report .ar-big .num {
+  font-size: 76px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.annual-report .ar-big .unit { font-size: 22px; font-weight: 700; }
+
+.annual-report .ar-big-label {
+  margin-top: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ar-ink-2);
+}
+
+.annual-report .ar-card--community .ar-big-label { color: rgba(255, 255, 255, 0.88); }
+
+/* ── 小统计格 ── */
+.annual-report .ar-stats {
+  margin: 22px 0 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+/* 收获卡条目数不定，按内容自动分列 */
+.annual-report .ar-stats--wrap {
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+}
+
+/* 唯一一处与他人比较的句子，给个胶囊底强调 */
+.annual-report .ar-note--hl {
+  display: inline-block;
+  margin-top: 14px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--ar-ink);
+  font-weight: 700;
+}
+
+.annual-report .ar-stat {
+  padding: 12px 8px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.6);
+  text-align: center;
+}
+
+.annual-report .ar-card--community .ar-stat { background: rgba(255, 255, 255, 0.22); }
+
+.annual-report .ar-stat .v {
+  display: block;
+  font-size: 24px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.annual-report .ar-stat .k {
+  display: block;
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: var(--ar-ink-2);
+}
+
+.annual-report .ar-card--community .ar-stat .k { color: rgba(255, 255, 255, 0.9); }
+
+/* ── 时段 chip ── */
+.annual-report .ar-slots {
+  margin: 16px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.annual-report .ar-slot {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.55);
+  font-size: 12.5px;
+  color: var(--ar-ink-2);
+}
+
+.annual-report .ar-slot.is-fav {
+  background: var(--ar-ink);
+  color: #fff;
+  font-weight: 700;
+}
+
+.annual-report .ar-slot b { font-variant-numeric: tabular-nums; }
+
+/* ── 营期列表 ── */
+.annual-report .ar-camps { margin: 18px 0 0; display: grid; gap: 8px; }
+
+.annual-report .ar-camp {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.62);
+  text-align: left;
+}
+
+.annual-report .ar-camp .name { font-size: 15px; font-weight: 700; }
+
+.annual-report .ar-camp .role {
+  flex: none;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--ar-ink);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* ── 关键词 ── */
+.annual-report .ar-keywords { margin: 20px 0 0; display: grid; gap: 12px; }
+
+.annual-report .ar-keyword {
+  padding: 16px 18px;
+  border-radius: 22px;
+  background: var(--ar-paper);
+  box-shadow: var(--ar-shadow);
+  text-align: left;
+}
+
+.annual-report .ar-keyword .label {
+  display: inline-block;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: var(--tone, var(--ar-coral));
+  color: #fff;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.annual-report .ar-keyword .desc {
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--ar-ink-2);
+}
+
+/* ── 收尾按钮 ── */
+.annual-report .ar-actions {
+  margin: 26px 0 0;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.annual-report .ar-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 46px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ar-ink);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(43, 42, 51, 0.12);
+}
+
+.annual-report .ar-btn--ghost {
+  background: rgba(255, 255, 255, 0.22);
+  color: #fff;
+  box-shadow: none;
+}
+
+.annual-report .ar-btn:hover { transform: translateY(-1px); }
+
+/* ── 装饰（内联 SVG，不新增 emoji） ── */
+.annual-report .ar-deco {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.5;
+}
+
+.annual-report .ar-deco--tl { top: -40px; left: -40px; width: 220px; }
+.annual-report .ar-deco--br { bottom: -50px; right: -40px; width: 240px; }
+
+/* ── 状态卡 ── */
+.annual-report .ar-state { text-align: center; max-width: 340px; }
+
+.annual-report .ar-state .ar-title { font-size: 24px; }
+
+/* ── 封面 ── */
+.annual-report .ar-cover-title {
+  margin: 14px 0 0;
+  font-size: 46px;
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+}
+
+.annual-report .ar-cover-name {
+  margin: 20px 0 0;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.annual-report .ar-swipe {
+  margin: 28px 0 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0.85;
+}
+
+.annual-report .ar-swipe .el-icon { animation: ar-bob 1.6s ease-in-out infinite; }
+
+@keyframes ar-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(4px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .annual-report .ar-deck { scroll-behavior: auto; }
+  .annual-report .ar-swipe .el-icon { animation: none; }
+  .annual-report .ar-btn:hover { transform: none; }
+}
+
+/* 窄屏：卡片内边距收紧，避免大数字折行 */
+@media (max-width: 400px) {
+  .annual-report .ar-card { padding: 60px 16px 24px; }
+  .annual-report .ar-big .num { font-size: 64px; }
+  .annual-report .ar-cover-title { font-size: 40px; }
+  .annual-report .ar-stat .v { font-size: 21px; }
+}
+
+/* 桌面：面板整体放大一档，避免大屏上内容缩在中间显得空 */
+@media (min-width: 1024px) {
+  .annual-report .ar-top { padding: 20px 24px; }
+  .annual-report .ar-panel { max-width: 560px; }
+  .annual-report .ar-close { height: 42px; font-size: 15px; }
+  .annual-report .ar-dot { width: 8px; height: 8px; }
+  .annual-report .ar-dot.is-active { width: 24px; }
+  .annual-report .ar-kicker { font-size: 15px; }
+  .annual-report .ar-title { font-size: 38px; }
+  .annual-report .ar-cover-title { font-size: 60px; }
+  .annual-report .ar-cover-name { font-size: 24px; }
+  .annual-report .ar-note { font-size: 17px; }
+  .annual-report .ar-big .num { font-size: 104px; }
+  .annual-report .ar-big .unit { font-size: 28px; }
+  .annual-report .ar-big-label { font-size: 17px; }
+  .annual-report .ar-stat { padding: 16px 12px; }
+  .annual-report .ar-stat .v { font-size: 30px; }
+  .annual-report .ar-stat .k { font-size: 14px; }
+  .annual-report .ar-slot { font-size: 14px; padding: 6px 14px; }
+  .annual-report .ar-camp { padding: 14px 20px; }
+  .annual-report .ar-camp .name { font-size: 17px; }
+  .annual-report .ar-keyword { padding: 20px 24px; }
+  .annual-report .ar-keyword .label { font-size: 21px; }
+  .annual-report .ar-keyword .desc { font-size: 16px; }
+  .annual-report .ar-btn { height: 52px; font-size: 16px; padding: 0 28px; }
+}

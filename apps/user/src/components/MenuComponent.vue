@@ -266,6 +266,9 @@ const handleUserInfo = () => {
                 <el-menu-item index="/community">
                     社区广场
                 </el-menu-item>
+                <el-menu-item index="/annual-report-2026">
+                    年度报告
+                </el-menu-item>
             </div>
             
             <!-- 右侧功能区域 -->

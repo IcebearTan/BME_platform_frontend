@@ -47,6 +47,7 @@ const closeMenu = () => {
         <li><router-link to="/exam" @click="closeMenu" class="disabled-link">考核</router-link></li>
         <li><router-link to="/order" @click="closeMenu" class="disabled-link">资源库</router-link></li>
         <li><router-link to="/community" @click="closeMenu">社区广场</router-link></li>
+        <li><router-link to="/annual-report-2026" @click="closeMenu">年度报告</router-link></li>
         <!-- 可以添加登录/注册/用户中心链接 -->
          <li><router-link to="/user-center/user-info" @click="closeMenu">个人中心</router-link></li>
          <li v-if="authSession.getToken()"><router-link to="/user-center/points" @click="closeMenu">我的积分</router-link></li>
