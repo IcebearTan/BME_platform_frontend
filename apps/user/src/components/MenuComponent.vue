@@ -249,6 +249,9 @@ const handleUserInfo = () => {
                 <el-menu-item index="/community">
                     社区广场
                 </el-menu-item>
+                <el-menu-item index="/annual-report-2026" class="annual-report-entry">
+                    年度报告
+                </el-menu-item>
             </div>
             
             <!-- 右侧功能区域 -->
@@ -377,6 +380,13 @@ const handleUserInfo = () => {
     display: flex;
     align-items: center;
     gap: 10px;
+}
+
+/* 年报入口出现时，从菜单留白中给它腾出空间，平板横屏也能看到完整入口。 */
+@media (min-width: 769px) and (max-width: 1400px) {
+    .menu-left-section:has(> .annual-report-entry) {
+        --el-menu-base-level-padding: clamp(6px, 5vw - 50px, 14px);
+    }
 }
 
 /* 响应式调整 */

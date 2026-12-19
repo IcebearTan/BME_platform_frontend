@@ -1,0 +1,280 @@
+/* 个人年报只在本页定义插画色板。背景、玻璃表面和按钮均沿用 Dew UI。 */
+.annual-report {
+  --ar-accent: #08786f;
+  --ar-sky: #7cdad9;
+  --ar-glow: #fff4c9;
+  --ar-gold: #ffce66;
+  --ar-sun: #ff8759;
+  --ar-far: #9ad3be;
+  --ar-mid: #3ba5a0;
+  --ar-deep: #116377;
+  --ar-water: #60d5c5;
+  --ar-shore: #123d5c;
+  --ar-line: #215375;
+  --ar-light: #fffffb;
+  --ar-paper: #deeeff;
+  --ar-fold: #70afd6;
+  --ar-star: #f3a643;
+  --ar-gap: clamp(18px, 3.2vh, 34px);
+  --ar-divider: color-mix(in srgb, var(--dew-text) 13%, transparent);
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+  color: var(--dew-text);
+  font-family: var(--dew-font);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.theme-dark .annual-report {
+  --ar-accent: #75e2cf;
+  --ar-sky: #152a56;
+  --ar-glow: #9089b1;
+  --ar-gold: #fffbd9;
+  --ar-sun: #ffdea7;
+  --ar-far: #56678c;
+  --ar-mid: #294c76;
+  --ar-deep: #123453;
+  --ar-water: #39a7a5;
+  --ar-shore: #0b213d;
+  --ar-line: #ffeeb5;
+  --ar-light: #fffdfa;
+  --ar-paper: #c6e8ff;
+  --ar-fold: #6c9dc2;
+  --ar-star: #ffe095;
+}
+
+body.ar-open [data-feedback-ui] { display: none !important; }
+.annual-report, .annual-report * { box-sizing: border-box; }
+.annual-report :is(h1,h2,h3,p,dl,dd,ul) { margin: 0; padding: 0; }
+.annual-report :is(h1,h2,h3,dd) { color: var(--dew-text-heading); line-height: 1.18; }
+.annual-report p { font-size: clamp(15px, 1.45vw, 19px); line-height: 1.75; text-wrap: pretty; }
+.annual-report h2 { font-size: clamp(26px, 3.2vw, 44px); }
+.annual-report b { color: var(--ar-accent); }
+.annual-report button:focus-visible { outline: 2px solid var(--ar-accent); outline-offset: 2px; }
+.annual-report :is(.ar-top,.ar-brand,.ar-nav,.ar-dots,.ar-actions,.ar-heading) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.annual-report .ar-top {
+  justify-content: space-between;
+  padding: max(env(safe-area-inset-top), 14px) 3vw 6px 4vw;
+}
+.annual-report .ar-brand { gap: 9px; font-size: 18px; font-weight: 750; letter-spacing: .04em; }
+.annual-report .ar-brand img { width: 32px; height: 32px; object-fit: contain; }
+.annual-report .ar-brand span { font-size: 15px; font-weight: 500; }
+.annual-report .ar-deck {
+  position: relative;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  scroll-snap-type: y mandatory;
+  outline: none;
+}
+.annual-report .ar-deck::-webkit-scrollbar { display: none; }
+.annual-report .ar-page {
+  display: grid;
+  place-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 100%;
+  padding: 14px clamp(14px, 4vw, 66px);
+  scroll-snap-align: start;
+  outline: none;
+}
+.annual-report .ar-sheet {
+  width: min(100%, 1060px);
+  border-radius: calc(var(--radius-xl) * 1.6);
+}
+.annual-report .ar-sheet > .dew-card__body {
+  display: grid;
+  align-content: center;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: clamp(440px, 66vh, 620px);
+  padding: clamp(30px, 4.4vw, 64px) clamp(30px, 5vw, 76px);
+}
+.annual-report .ar-layout {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(22px, 4.4vw, 62px);
+}
+.annual-report :is(.ar-stack,.ar-content) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ar-gap);
+}
+.annual-report .ar-stack { align-items: flex-start; }
+.annual-report .ar-stack > * { max-width: 100%; }
+.annual-report .ar-actions { flex-wrap: wrap; }
+.annual-report .ar-scene { width: 100%; max-height: 49vh; display: block; justify-self: center; }
+.annual-report .ar-small { width: min(65%, 230px); }
+.annual-report h1 { font-size: clamp(46px, 5.8vw, 80px); letter-spacing: .02em; font-weight: 800; }
+.annual-report h1 span {
+  display: block;
+  color: var(--ar-accent);
+  font-size: 1.32em;
+  line-height: .98;
+  letter-spacing: -.045em;
+  margin-bottom: .1em;
+}
+.annual-report .ar-name { font-weight: 650; font-size: clamp(19px, 1.85vw, 25px); margin-bottom: 4px; }
+.annual-report .ar-label { font: 600 14px var(--dew-font-mono); color: var(--ar-accent); }
+.annual-report .ar-heading { padding-bottom: var(--ar-gap); border-bottom: 1px solid var(--ar-divider); }
+.annual-report .ar-heading .el-icon { font-size: clamp(26px, 3.1vw, 40px); color: var(--ar-accent); }
+.annual-report .ar-value {
+  font-size: clamp(54px, 6.3vw, 90px);
+  font-weight: 760;
+  letter-spacing: -.05em;
+  line-height: 1.2;
+  color: var(--ar-accent);
+}
+.annual-report .ar-value small { font-size: .32em; margin-left: .5em; letter-spacing: 0; }
+.annual-report .ar-stats {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(90px, 100%), 1fr));
+  gap: 18px 10px;
+}
+.annual-report .ar-stats dt { margin-bottom: 8px; font-size: 14px; }
+.annual-report .ar-stats dd { font-weight: 700; font-size: clamp(20px, 2.2vw, 30px); }
+.annual-report .ar-rewards { grid-template-columns: repeat(auto-fit, minmax(min(185px, 100%), 1fr)); gap: 32px 10px; }
+.annual-report .ar-rewards dd { color: var(--ar-accent); font-size: clamp(32px, 4vw, 60px); }
+.annual-report .ar-list { list-style: none; }
+.annual-report .ar-list li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 17px 0;
+  font-size: clamp(16px, 1.6vw, 21px);
+}
+.annual-report .ar-list li + li { border-top: 1px solid var(--ar-divider); }
+.annual-report .ar-list b { flex-shrink: 0; font-size: 1.35em; }
+.annual-report .ar-camp .ar-list b { font-size: .9em; }
+.annual-report .ar-chart { text-align: center; }
+.annual-report .ar-chart > p:first-child { font-weight: 650; }
+.annual-report .ar-chart .ar-caption { margin-top: 14px; font-size: 14px; }
+.annual-report .ar-bars { display: flex; align-items: stretch; height: clamp(135px, 25vh, 205px); margin-top: 8px; }
+.annual-report .ar-bars > div {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 14px;
+}
+.annual-report .ar-bars i {
+  width: min(49%, 38px);
+  min-height: 2px;
+  border-radius: 12px 12px 5px 5px;
+  background: color-mix(in srgb, var(--ar-accent) 26%, transparent);
+}
+.annual-report .ar-bars .is-fav i { background: var(--ar-accent); }
+.annual-report .ar-words > div {
+  display: grid;
+  grid-template-columns: 40px 1fr 1.3fr;
+  align-items: center;
+  gap: 18px;
+  padding: 18px 0;
+}
+.annual-report .ar-words span { color: var(--ar-accent); font: 500 17px var(--dew-font-mono); }
+.annual-report .ar-words h3 { font-size: clamp(26px, 3.2vw, 42px); }
+.annual-report .ar-words > div + div { border-top: 1px solid var(--ar-divider); }
+.annual-report .ar-nav { justify-content: center; padding: 6px 6px max(20px, env(safe-area-inset-bottom)); }
+.annual-report .ar-dots { gap: 0; }
+.annual-report .ar-dots button {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 36px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  border-radius: 12px;
+}
+.annual-report .ar-dots button::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 10px;
+  background: var(--dew-text-muted);
+  opacity: .45;
+}
+.annual-report .ar-dots button:hover::before { opacity: 1; }
+.annual-report .ar-dots button[aria-current]::before { width: 21px; opacity: 1; background: var(--ar-accent); }
+.annual-report .ar-count { font-size: 14px; min-width: 36px; white-space: nowrap; }
+
+@media (max-width: 760px) {
+  .annual-report { --ar-gap: 20px; }
+  .annual-report .ar-sheet { max-width: 530px; border-radius: var(--radius-xl); }
+  .annual-report .ar-sheet > .dew-card__body { padding: 30px clamp(20px, 6vw, 42px); min-height: min(64dvh, 580px); }
+  .annual-report .ar-layout { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .annual-report .ar-bookend .ar-scene { grid-row: 1; max-height: min(28dvh, 270px); }
+  .annual-report .ar-bookend .ar-stack { align-items: center; text-align: center; }
+  .annual-report .ar-actions { justify-content: center; gap: 8px; }
+  .annual-report h1 { font-size: clamp(33px, 9.5vw, 48px); line-height: 1.12; }
+  .annual-report h1 span { display: inline-block; font-size: 1.1em; margin: 0 .24em 0 0; }
+  .annual-report .ar-stats { grid-template-columns: repeat(3, 1fr); }
+  .annual-report .ar-stats:not(.ar-rewards):has(> div:nth-child(4)), .annual-report .ar-rewards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .annual-report .ar-rewards { gap: 24px 10px; }
+  .annual-report .ar-stats dt { font-size: 13px; }
+  .annual-report .ar-bars { height: 145px; }
+  .annual-report .ar-words > div { grid-template-columns: 28px 1fr; gap: 7px; }
+  .annual-report .ar-words p { grid-column: 2; }
+  .annual-report .ar-list li { padding: 12px 0; }
+  .annual-report .ar-nav { gap: 6px; }
+  .annual-report .ar-dots button { width: clamp(19px, 6vw, 26px); }
+  .annual-report .ar-top { padding-top: max(6px, env(safe-area-inset-top)); }
+}
+
+@media (max-width: 365px) {
+  .annual-report .ar-count { display: none; }
+  .annual-report .ar-sheet > .dew-card__body { padding: 22px 16px; }
+  .annual-report .ar-actions .dew-btn { max-width: 115px; }
+}
+
+@media (max-height: 650px) {
+  .annual-report { --ar-gap: 14px; }
+  .annual-report .ar-top, .annual-report .ar-nav { padding-block: 2px; }
+  .annual-report .ar-sheet > .dew-card__body { min-height: 0; padding-block: 22px; }
+  .annual-report .ar-page { padding-block: 8px; }
+  .annual-report .ar-bookend .ar-scene { max-height: 24vh; }
+  .annual-report .ar-layout { gap: 12px; }
+}
+
+@media (max-height: 650px) and (max-width: 760px) {
+  .annual-report { --ar-gap: 10px; }
+  .annual-report .ar-sheet > .dew-card__body { padding-block: 16px; }
+  .annual-report .ar-bars { height: 108px; }
+  .annual-report .ar-chart .ar-caption { margin-top: 6px; }
+  .annual-report .ar-value { font-size: 44px; }
+  .annual-report .ar-list li { padding: 8px 0; }
+  .annual-report .ar-stats { row-gap: 10px; }
+  .annual-report .ar-stats dt { margin-bottom: 4px; }
+}
+
+@media (max-height: 650px) and (min-width: 761px) {
+  .annual-report { --ar-gap: 10px; }
+  .annual-report .ar-sheet > .dew-card__body { padding-block: 14px; }
+  .annual-report h1 { font-size: min(9vh, 50px); }
+  .annual-report .ar-bookend .ar-scene { max-height: 53vh; }
+  .annual-report .ar-list li, .annual-report .ar-words > div { padding-block: 9px; }
+  .annual-report .ar-rewards { grid-template-columns: repeat(4, 1fr); gap: 16px 8px; }
+  .annual-report .ar-rewards dd { font-size: 28px; }
+  .annual-report .ar-bars { height: 110px; }
+  .annual-report .ar-chart .ar-caption { margin-top: 4px; }
+  .annual-report .ar-stats { row-gap: 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .annual-report *, .annual-report *::before, .annual-report *::after { transition: none !important; animation: none !important; }
+}

@@ -66,6 +66,8 @@ const loadUiShowcase = () => import('./views/UiShowcaseView.vue')
 const loadCampHome = () => import('./views/CampHome.vue')
 const loadCamp = () => import('./views/CampView.vue')
 const loadCampMarket = () => import('./views/CampMarket.vue')
+// 2026 个人年度报告（沉浸式翻卡页，入口：首页轮播帧 + 顶栏菜单 + 站内通知）
+const loadAnnualReport = () => import('./views/AnnualReportView.vue')
 
 const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
@@ -98,6 +100,14 @@ const router = createRouter({
             path: '/camp/:sid/market',
             name: 'camp-market',
             component: loadCampMarket,
+            meta: { requiresAuth: true }
+        },
+
+        // ── 2026 个人年度报告（沉浸式翻卡，需登录：数据是「我的」）──
+        {
+            path: '/annual-report-2026',
+            name: 'annual-report-2026',
+            component: loadAnnualReport,
             meta: { requiresAuth: true }
         },
 
