@@ -1,4 +1,5 @@
 <script setup>
+import AnnualReportEntry from './AnnualReportEntry.vue'
 import { defineEmits, onMounted, watch, computed } from 'vue';
 import { authSession } from '../api';
 import { Close } from '@element-plus/icons-vue';
@@ -44,7 +45,7 @@ const closeMenu = () => {
         <li><router-link to="/exam" @click="closeMenu" class="disabled-link">考核</router-link></li>
         <li><router-link to="/order" @click="closeMenu" class="disabled-link">资源库</router-link></li>
         <li><router-link to="/community" @click="closeMenu">社区广场</router-link></li>
-        <li><router-link to="/annual-report-2026" @click="closeMenu">年度报告</router-link></li>
+        <li><router-link to="/annual-report-2026" @click="closeMenu"><AnnualReportEntry /></router-link></li>
         <!-- 可以添加登录/注册/用户中心链接 -->
          <li><router-link to="/user-center/user-info" @click="closeMenu">个人中心</router-link></li>
          <li v-if="workAccess"><router-link to="/work" @click="closeMenu">内部工作台<span v-if="workTodoCount > 0" class="work-todo-badge">{{ workTodoCount }} 项待办</span></router-link></li>

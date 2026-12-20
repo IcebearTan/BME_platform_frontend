@@ -2,9 +2,19 @@
   <main class="annual-report dew-page-background" aria-label="2026 年度报告">
     <header class="ar-top">
       <span class="ar-brand"><img :src="logo" alt="" /> AMEII <span>训练营</span></span>
-      <DewButton type="ghost" aria-label="关闭年度报告，返回首页" @click="goHome">
-        <el-icon><Close /></el-icon> 关闭
-      </DewButton>
+      <div class="ar-controls">
+        <audio ref="music" loop preload="none" @playing="playing = true" @pause="playing = false"
+          @error="musicFailed" />
+        <DewButton class="ar-music" size="sm" :active="playing"
+          :aria-label="musicLabel" :title="musicLabel" @click="toggleMusic">
+          <span class="ar-eq" :class="{ 'is-playing': playing }" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          <span>{{ musicError ? '重试' : playing ? '暂停' : '音乐' }}</span>
+        </DewButton>
+        <span v-if="musicError" class="ar-audio-error" role="status">音乐暂时无法播放</span>
+        <DewButton type="ghost" aria-label="关闭年度报告，返回首页" @click="goHome">
+          <el-icon><Close /></el-icon> 关闭
+        </DewButton>
+      </div>
     </header>
 
     <div v-if="loading || error" class="ar-page">
@@ -162,11 +172,43 @@ import { useRouter } from 'vue-router'
 import { ArrowDown, ArrowUp, ChatLineRound, Close, Collection, Box, Medal, Refresh, Reading, Star } from '@element-plus/icons-vue'
 import { DewButton, DewCard, DewSkeleton } from '@bme/dew-ui'
 import AnnualReportScene from '../components/AnnualReportScene.vue'
+import dawnTrack from '../assets/annual-dawn.mp3'
 import logo from '../assets/New_Logo1.png'
 import { annualReportService } from '../services/annualReportService'
 import '../styles/annual-report.css'
 
 const router = useRouter()
+
+const music = ref(null)
+const playing = ref(false)
+const musicError = ref(false)
+const musicLabel = computed(() => musicError.value ? '重试播放《晨光》'
+  : playing.value ? '暂停背景音乐《晨光》' : '播放背景音乐《晨光》')
+
+function musicFailed() {
+  playing.value = false
+  musicError.value = true
+}
+
+async function toggleMusic() {
+  const audio = music.value
+  if (!audio.paused) {
+    audio.pause()
+    return
+  }
+  // 首次点击才请求音频。保持同一播放器，翻页不重置进度。
+  if (!audio.src || musicError.value) audio.src = dawnTrack
+  musicError.value = false
+  try {
+    await audio.play()
+  } catch (err) {
+    if (err.name !== 'AbortError') musicFailed()
+  }
+}
+
+function pauseWhenHidden() {
+  if (document.hidden) music.value?.pause()
+}
 
 const deckRef = ref(null)
 const report = ref(null)
@@ -363,12 +405,15 @@ async function load() {
 onMounted(() => {
   // 沉浸页期间隐藏全局反馈气泡（它在 App.vue 里渲染，z-index 最高）
   document.body.classList.add('ar-open')
+  document.addEventListener('visibilitychange', pauseWhenHidden)
   window.addEventListener('keydown', onKeydown)
   load()
 })
 
 onBeforeUnmount(() => {
   document.body.classList.remove('ar-open')
+  document.removeEventListener('visibilitychange', pauseWhenHidden)
+  music.value?.pause()
   window.removeEventListener('keydown', onKeydown)
 })
 </script>
