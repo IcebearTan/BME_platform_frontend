@@ -1,5 +1,6 @@
 <template>
-  <main class="annual-report dew-page-background" aria-label="2026 年度报告">
+  <main class="annual-report dew-page-background" aria-label="2026 年度报告"
+    @click.capture="tryOnGesture" @touchend.capture.passive="tryOnGesture">
     <header class="ar-top">
       <span class="ar-brand"><img :src="logo" alt="" /> AMEII <span>训练营</span></span>
       <div class="ar-controls">
@@ -185,25 +186,46 @@ const musicError = ref(false)
 const musicLabel = computed(() => musicError.value ? '重试播放《晨光》'
   : playing.value ? '暂停背景音乐《晨光》' : '播放背景音乐《晨光》')
 
+// 浏览器可能要求页面内有一次真实手势。只在自动播放受限时等待交互。
+let waitingForGesture = false
+
 function musicFailed() {
+  waitingForGesture = false
   playing.value = false
   musicError.value = true
 }
 
-async function toggleMusic() {
+async function startMusic(automatic = false) {
   const audio = music.value
-  if (!audio.paused) {
-    audio.pause()
+  if (!audio) return
+  waitingForGesture = false
+  if (document.hidden) {
+    waitingForGesture = automatic
     return
   }
-  // 首次点击才请求音频。保持同一播放器，翻页不重置进度。
   if (!audio.src || musicError.value) audio.src = dawnTrack
   musicError.value = false
   try {
     await audio.play()
   } catch (err) {
-    if (err.name !== 'AbortError') musicFailed()
+    if (music.value !== audio || err.name === 'AbortError') return
+    if (automatic && err.name === 'NotAllowedError') {
+      waitingForGesture = true
+      return
+    }
+    musicFailed()
   }
+}
+
+function toggleMusic() {
+  waitingForGesture = false
+  if (music.value.paused) startMusic()
+  else music.value.pause()
+}
+
+function tryOnGesture(event) {
+  if (!waitingForGesture || !event.isTrusted || event.target.closest('.ar-controls')) return
+  startMusic(true)
 }
 
 function pauseWhenHidden() {
@@ -366,6 +388,7 @@ function onKeydown(event) {
   if (!page) return
   const down = ['ArrowDown', 'PageDown'].includes(event.key) || (event.key === ' ' && !event.shiftKey)
   const up = ['ArrowUp', 'PageUp'].includes(event.key) || (event.key === ' ' && event.shiftKey)
+  if ((down || up || event.key === 'Home' || event.key === 'End') && !event.repeat) tryOnGesture(event)
   if (down || up) {
     event.preventDefault()
     const edge = page.offsetTop + (down ? page.offsetHeight - deck.clientHeight : 0)
@@ -407,6 +430,7 @@ onMounted(() => {
   document.body.classList.add('ar-open')
   document.addEventListener('visibilitychange', pauseWhenHidden)
   window.addEventListener('keydown', onKeydown)
+  startMusic(true)
   load()
 })
 

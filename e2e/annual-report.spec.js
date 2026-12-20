@@ -99,26 +99,26 @@ for (const width of [820, 390]) {
   })
 }
 
-test('年报音乐按需加载，跨页继续，暂停可恢复，退出后停止', async ({ page }) => {
+test('点首页入口后自动有声播放，手动暂停后不被翻页唤醒，退出停止', async ({ page }) => {
   const requests = []
   page.on('request', req => { if (req.resourceType() === 'media' && req.url().includes('.mp3')) requests.push(req.url()) })
-  await setup(page, () => ({ code: 200, data: report }))
-  await expect(page.locator('.ar-cover')).toBeVisible()
+  await setup(page, () => ({ code: 200, data: report }), false, new URL('home', url).href)
+  await page.locator('.annual-report-entry').click()
   const player = await page.locator('.ar-controls audio').elementHandle()
-  expect(requests).toHaveLength(0)
-  expect(await player.evaluate(a => a.paused)).toBe(true)
   const play = page.getByRole('button', { name: '播放背景音乐《晨光》' })
   const pause = page.getByRole('button', { name: '暂停背景音乐《晨光》' })
-  await play.click()
   await expect(pause).toBeVisible()
-  expect(requests.length).toBeGreaterThan(0)
   await expect.poll(() => player.evaluate(a => a.currentTime)).toBeGreaterThan(.3)
-  expect(await player.evaluate(a => a.loop && a.duration > 60)).toBe(true)
+  expect(requests.length).toBeGreaterThan(0)
+  expect(await player.evaluate(a => !a.muted && a.volume > 0 && a.loop && a.duration > 60)).toBe(true)
   await page.getByRole('button', { name: '下一页' }).click()
   await expect(page.locator('.ar-count')).toHaveText('2 / 8')
   await pause.click()
   const at = await player.evaluate(a => a.currentTime)
   expect(at).toBeGreaterThan(.3)
+  await page.getByRole('button', { name: '下一页' }).click()
+  await expect(page.locator('.ar-count')).toHaveText('3 / 8')
+  expect(await player.evaluate(a => a.paused)).toBe(true)
   await play.click()
   await expect.poll(() => player.evaluate(a => a.currentTime)).toBeGreaterThan(at)
   await page.getByRole('button', { name: '关闭年度报告，返回首页' }).click()
@@ -126,15 +126,41 @@ test('年报音乐按需加载，跨页继续，暂停可恢复，退出后停�
   await expect.poll(() => player.evaluate(a => a.paused)).toBe(true)
 })
 
-test('音乐失败可重试，不影响看报告', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 568 })
-  await setup(page, () => ({ code: 200, data: report }), true)
+test('直达年报若被限制，第一次翻开时再播放，主动暂停后保持安静', async ({ page }) => {
+  await page.addInitScript(() => {
+    const play = HTMLMediaElement.prototype.play
+    let firstAttempt = true
+    HTMLMediaElement.prototype.play = function () {
+      if (this.closest('.ar-controls') && firstAttempt) {
+        firstAttempt = false
+        return Promise.reject(new DOMException('Gesture required', 'NotAllowedError'))
+      }
+      return play.call(this)
+    }
+  })
+  await setup(page, () => ({ code: 200, data: report }))
   await expect(page.locator('.ar-cover')).toBeVisible()
-  await page.route('**/*.mp3*', route => route.abort(), { times: 1 })
-  await page.getByRole('button', { name: '播放背景音乐《晨光》' }).click()
+  await expect(page.locator('.ar-audio-error')).toHaveCount(0)
+  const audio = page.locator('.ar-controls audio')
+  expect(await audio.evaluate(a => a.paused)).toBe(true)
+  await page.locator('.ar-cover button').click()
+  await expect.poll(() => audio.evaluate(a => a.currentTime)).toBeGreaterThan(.1)
+  await page.locator('.ar-music').click()
+  await page.keyboard.press('PageDown')
+  await expect(page.locator('.ar-count')).toHaveText('3 / 8')
+  expect(await audio.evaluate(a => a.paused)).toBe(true)
+})
+
+test('自动播放时音乐文件加载失败可重试，不影响看报告', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await setup(page, () => ({ code: 200, data: report }), true, new URL('home', url).href)
+  await page.locator('.hamburger-icon').click()
+  await page.route('**/*.mp3*', route => route.request().resourceType() === 'media' ? route.abort() : route.continue())
+  await page.locator('.mobile-menu-list a').filter({ hasText: '年度报告' }).click()
   await expect(page.locator('.ar-audio-error')).toBeVisible()
   await page.getByRole('button', { name: '下一页' }).click()
   await expect(page.locator('.ar-count')).toHaveText('2 / 8')
+  await page.unroute('**/*.mp3*')
   await page.getByRole('button', { name: '重试播放《晨光》' }).click()
   await expect(page.getByRole('button', { name: '暂停背景音乐《晨光》' })).toBeVisible()
 })
