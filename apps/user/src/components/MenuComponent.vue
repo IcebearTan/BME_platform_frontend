@@ -44,6 +44,7 @@ export default {
 </script>
 
 <script setup>
+import AnnualReportEntry from './AnnualReportEntry.vue'
 import { onMounted, ref, nextTick, onBeforeMount, computed } from 'vue'
 import { ClickOutside as vClickOutside } from 'element-plus'
 import { useRouter, useRoute } from 'vue-router'
@@ -250,7 +251,7 @@ const handleUserInfo = () => {
                     社区广场
                 </el-menu-item>
                 <el-menu-item index="/annual-report-2026" class="annual-report-entry">
-                    年度报告
+                    <AnnualReportEntry />
                 </el-menu-item>
             </div>
             

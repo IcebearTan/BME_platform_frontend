@@ -275,6 +275,34 @@ body.ar-open [data-feedback-ui] { display: none !important; }
   .annual-report .ar-stats { row-gap: 8px; }
 }
 
+/* 年报音乐开关 */
+.annual-report .ar-controls { display: flex; align-items: center; position: relative; gap: 4px; }
+.annual-report .ar-music { color: var(--ar-accent); white-space: nowrap; }
+.annual-report .ar-eq { display: inline-flex; height: 16px; gap: 2px; align-items: center; }
+.annual-report .ar-eq i { height: 6px; width: 2px; border-radius: var(--radius-full); background: currentColor; }
+.annual-report .ar-eq i:nth-child(2) { height: 12px; animation-delay: -.37s; }
+.annual-report .ar-eq i:nth-child(3) { height: 16px; animation-delay: -.18s; }
+.annual-report .ar-eq i:nth-child(4) { height: 10px; animation-delay: -.53s; }
+.annual-report .ar-eq i:nth-child(5) { animation-delay: -.29s; }
+.annual-report .ar-eq.is-playing i { animation-name: ar-beat; animation-duration: .72s; animation-iteration-count: infinite; }
+@keyframes ar-beat { 50% { transform: scaleY(.35); } }
+.annual-report .ar-audio-error {
+  position: absolute;
+  z-index: 1;
+  top: 100%;
+  left: 0;
+  color: var(--dew-text);
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+@media (max-width: 460px) {
+  .annual-report .ar-brand span { display: none; }
+  .annual-report .ar-top, .annual-report .ar-controls { gap: 0; }
+  .annual-report .ar-brand { gap: 4px; font-size: 15px; }
+  .annual-report .ar-brand img { width: 24px; height: 24px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .annual-report *, .annual-report *::before, .annual-report *::after { transition: none !important; animation: none !important; }
 }
